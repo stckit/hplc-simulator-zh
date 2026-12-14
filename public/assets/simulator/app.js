@@ -12,53 +12,53 @@ function syncControls() {
   app.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===state.mode)));
   $('isocratic-controls').hidden=state.mode!=='isocratic';$('gradient-controls').hidden=state.mode!=='gradient';
   $('duration').disabled=state.autoTime;
-  $('k-heading').textContent=state.mode==='gradient'?' (exit)':'';
+  $('k-heading').textContent=state.mode==='gradient'?'（洗脱时）':'';
   renderGradient();renderSample();
 }
 function renderGradient() {
-  $('gradient-rows').innerHTML=state.gradient.map((p,i)=>`<div class="gradient-row"><input type="number" aria-label="Gradient point ${i+1} time in minutes" data-gradient="${i}" data-column="0" value="${p[0]}" min="0" max="240" step="any" ${i===0?'readonly':''}><input type="number" aria-label="Gradient point ${i+1} solvent B percent" data-gradient="${i}" data-column="1" value="${p[1]}" min="0" max="100" step="any"><button type="button" data-remove-gradient="${i}" aria-label="Remove gradient point ${i+1}" ${i===0||state.gradient.length<=2?'disabled':''}>×</button></div>`).join('');
+  $('gradient-rows').innerHTML=state.gradient.map((p,i)=>`<div class="gradient-row"><input type="number" aria-label="梯度点 ${i+1} 的时间（min）" data-gradient="${i}" data-column="0" value="${p[0]}" min="0" max="240" step="any" ${i===0?'readonly':''}><input type="number" aria-label="梯度点 ${i+1} 的溶剂 B 体积分数" data-gradient="${i}" data-column="1" value="${p[1]}" min="0" max="100" step="any"><button type="button" data-remove-gradient="${i}" aria-label="删除梯度点 ${i+1}" ${i===0||state.gradient.length<=2?'disabled':''}>×</button></div>`).join('');
   $('add-gradient').disabled=state.gradient.length>=30 || state.gradient.at(-1)[0]>=240;
 }
 function renderSample() {
   selected=Math.min(selected,state.sample.length-1);
   const available=M.phases[state.phase].compounds.filter(c=>!state.sample.some(p=>p.id===c.id));
-  $('compound-library').innerHTML=available.length?available.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join(''):'<option>All library compounds added</option>';
+  $('compound-library').innerHTML=available.length?available.map(c=>`<option value="${c.id}">${esc(M.displayName(c))}</option>`).join(''):'<option>库中化合物均已添加</option>';
   $('add-compound').disabled=!available.length||state.sample.length>=100;
   $('compound-library').disabled=!available.length;
   $('custom-compound').disabled=state.sample.length>=100;$('random-compound').disabled=state.sample.length>=100;
   $('compound-count').textContent=state.sample.length;
-  $('sample-rows').innerHTML=state.sample.map((c,i)=>`<tr data-row="${i}"><td><button class="compound-select" data-select="${i}" aria-pressed="${i===selected}" title="${esc(M.compound(state,c).name)}"><span class="compound-number">${i+1}.</span> ${esc(M.compound(state,c).name)}</button></td><td><input type="number" aria-label="${esc(M.compound(state,c).name)} concentration in micromolar" data-concentration="${i}" min="0" max="10000" step="any" value="${c.concentration}"></td><td data-cell="k">—</td><td data-cell="retention">—</td><td data-cell="sigma">—</td><td data-cell="resolution">—</td><td>${c.id===-1?`<button class="edit-compound" data-edit="${i}" aria-label="Edit ${esc(c.name)}">Edit</button>`:''}<button class="remove-compound" data-remove="${i}" aria-label="Remove ${esc(M.compound(state,c).name)}" ${state.sample.length===1?'disabled':''}>×</button></td></tr>`).join('');
+  $('sample-rows').innerHTML=state.sample.map((c,i)=>`<tr data-row="${i}"><td><button class="compound-select" data-select="${i}" aria-pressed="${i===selected}" title="${esc(M.fullName(M.compound(state,c)))}"><span class="compound-number">${i+1}.</span> ${esc(M.displayName(M.compound(state,c)))}</button></td><td><input type="number" aria-label="${esc(M.displayName(M.compound(state,c)))} 的浓度（µM）" data-concentration="${i}" min="0" max="10000" step="any" value="${c.concentration}"></td><td data-cell="k">—</td><td data-cell="retention">—</td><td data-cell="sigma">—</td><td data-cell="resolution">—</td><td>${c.id===-1?`<button class="edit-compound" data-edit="${i}" aria-label="编辑 ${esc(c.name)}">编辑</button>`:''}<button class="remove-compound" data-remove="${i}" aria-label="删除 ${esc(M.displayName(M.compound(state,c)))}" ${state.sample.length===1?'disabled':''}>×</button></td></tr>`).join('');
 }
 function calculate(message) {
   try {
     result=M.simulate(state);compareResolution=false;error();
     const late=result.peaks.filter(p=>p.retention===null||p.retention>result.end).length;
-    status(message||`${M.phases[state.phase].name} · ${state.mode==='gradient'?'Gradient':'Isocratic'} · ${state.sample.length} compounds${late?' · '+late+' not eluted within the displayed run':''}`);
+    status(message||`${M.phases[state.phase].name} · ${state.mode==='gradient'?'梯度':'等度'} · ${state.sample.length} 个化合物${late?' · '+late+' 个在显示范围内未洗脱':''}`);
     updateResults();draw();
-  } catch(e) {error(e.message+' The graph retains the last valid calculation.');}
+  } catch(e) {error(e.message+' 图中保留上一次有效计算结果。');}
 }
 function schedule(){cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>calculate());}
 function updateResults() {
   if(state.autoTime)$('duration').value=Number((result.end/60).toPrecision(6));
-  $('run-summary').textContent=`Displayed run: ${num(result.end/60)} min · ${result.detector.times.length.toLocaleString()} samples`;
+  $('run-summary').textContent=`显示范围：${num(result.end/60)} min · ${result.detector.times.length.toLocaleString()} 个采样点`;
   $('sampling-warning').hidden=!result.truncated;
-  $('sampling-warning').textContent=result.truncated?`The ${M.MAX_DATA_POINTS.toLocaleString()}-point limit was reached. The chromatogram stops early at ${num(result.end/60)} min. Reduce the sampling rate to record a longer run.`:'';
+  $('sampling-warning').textContent=result.truncated?`已达到 ${M.MAX_DATA_POINTS.toLocaleString()} 点上限，色谱图在 ${num(result.end/60)} min 处提前结束。降低采样率可记录更长的运行。`:'';
   $('metric-t0').textContent=num(result.t0/60);
   $('metric-pressure').textContent=num(result.totalPressure,1);
-  $('pressure-label').textContent=state.mode==='gradient'?'Initial backpressure':'Backpressure';
+  $('pressure-label').textContent=state.mode==='gradient'?'初始背压':'背压';
   $('metric-plates').textContent=num(result.plates,0);
   $('metric-resolution').textContent=num(result.minResolution,2);
-  $('resolution-caption').textContent=result.minResolution===null?'fewer than two visible peaks':'adjacent visible peaks';
-  $('dwell-result').textContent=`Dwell volume ${num(state.mixing+state.nonmixing,0)} µL · dwell time ${num((state.mixing+state.nonmixing)/1000/state.flow)} min`;
+  $('resolution-caption').textContent=result.minResolution===null?'可见峰少于两个':'相邻可见峰';
+  $('dwell-result').textContent=`驻留体积 ${num(state.mixing+state.nonmixing,0)} µL · 驻留时间 ${num((state.mixing+state.nonmixing)/1000/state.flow)} min`;
   for(const p of result.peaks) {
     const row=$('sample-rows').querySelector(`[data-row="${p.index}"]`);if(!row)continue;
     row.querySelector('[data-cell="k"]').textContent=p.retention===null?'—':num(p.k,2);
-    row.querySelector('[data-cell="retention"]').textContent=p.retention===null?'Not eluted':num(p.retention/60);
+    row.querySelector('[data-cell="retention"]').textContent=p.retention===null?'未洗脱':num(p.retention/60);
     row.querySelector('[data-cell="sigma"]').textContent=p.retention===null?'—':num(p.sigma);
     const neighbor=result.peaks[p.resolutionNeighbor];
-    row.querySelector('[data-cell="resolution"]').innerHTML=neighbor?`<button type="button" class="resolution-select" data-resolution="${p.index}" title="Compared with #${neighbor.index+1} ${esc(neighbor.name)}. Click to highlight both peaks." aria-label="Resolution ${num(p.resolution,2)}: compare #${p.index+1} ${esc(p.name)} with #${neighbor.index+1} ${esc(neighbor.name)}" aria-pressed="false">${num(p.resolution,2)}</button>`:'—';
+    row.querySelector('[data-cell="resolution"]').innerHTML=neighbor?`<button type="button" class="resolution-select" data-resolution="${p.index}" title="与 #${neighbor.index+1} ${esc(neighbor.name)} 比较。点击可同时高亮两个峰。" aria-label="分离度 ${num(p.resolution,2)}：比较 #${p.index+1} ${esc(p.name)} 与 #${neighbor.index+1} ${esc(neighbor.name)}" aria-pressed="false">${num(p.resolution,2)}</button>`:'—';
   }
-  const values=[['Column hold-up volume',`${num(result.voidVolume)} mL`],['Total porosity',num(result.porosity)],['Plate height (HETP)',`${num(result.hetp*10000,2)} µm`],['Reduced velocity',num(result.reducedVelocity)],['Reduced plate height',num(result.reducedHeight)],['Diffusion coefficient',`${result.diffusion.toExponential(3)} cm²/s`],[(state.mode==='gradient'?'Initial eluent viscosity':'Eluent viscosity'),`${num(result.viscosity)} cP`],['Post-column tubing volume',`${num(result.tubeVolume)} µL`],['Post-column delay',`${num(result.tubeDelay)} s`],['Post-column pressure drop',`${num(result.tubePressure)} bar`]];
+  const values=[['色谱柱死体积',`${num(result.voidVolume)} mL`],['总孔隙率',num(result.porosity)],['塔板高度（HETP）',`${num(result.hetp*10000,2)} µm`],['简化流速',num(result.reducedVelocity)],['简化塔板高度',num(result.reducedHeight)],['扩散系数',`${result.diffusion.toExponential(3)} cm²/s`],[(state.mode==='gradient'?'初始洗脱液黏度':'洗脱液黏度'),`${num(result.viscosity)} cP`],['柱后管路体积',`${num(result.tubeVolume)} µL`],['柱后延迟',`${num(result.tubeDelay)} s`],['柱后压降',`${num(result.tubePressure)} bar`]];
   $('derived-values').innerHTML=values.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('');
   updateSelection();
 }
@@ -68,8 +68,8 @@ function updateSelection() {
   $('comparison-label').hidden=!neighbor;
   $('sample-rows').querySelectorAll('tr').forEach(row=>{row.classList.toggle('resolution-pair',!!neighbor&&[selected,neighbor.index].includes(Number(row.dataset.row)));});
   $('sample-rows').querySelectorAll('[data-resolution]').forEach(b=>b.setAttribute('aria-pressed',String(!!neighbor&&Number(b.dataset.resolution)===selected)));
-  if(p)$('chart-note').textContent=p.retention===null?`${p.name}: not eluted. Increase the run duration to follow this compound longer.`:`${p.name} · retention ${num(p.retention/60)} min · σ ${num(p.sigma)} s · injected amount ${num(p.amount)} pmol`;
-  if(neighbor)$('chart-note').textContent=`Resolution comparison: #${p.index+1} ${p.name} (red) and #${neighbor.index+1} ${neighbor.name} (purple) · Rs ${num(p.resolution,2)}`;
+  if(p)$('chart-note').textContent=p.retention===null?`${p.name}：未洗脱。增大运行时长可继续追踪该化合物。`:`${p.name} · 保留时间 ${num(p.retention/60)} min · σ ${num(p.sigma)} s · 进样量 ${num(p.amount)} pmol`;
+  if(neighbor)$('chart-note').textContent=`分离度对比：#${p.index+1} ${p.name}（红）与 #${neighbor.index+1} ${neighbor.name}（紫）· Rs ${num(p.resolution,2)}`;
 }
 app.addEventListener('input',event=>{
   const el=event.target;
@@ -93,7 +93,7 @@ app.addEventListener('input',event=>{
 app.addEventListener('change',event=>{
   if(event.target.id==='solvent'){state.solvent=Number(event.target.value);view=null;calculate();}
   if(event.target.id==='phase'){
-    state.phase=Number(event.target.value);state.sample=M.defaults(state.phase).sample;selected=0;view=null;renderSample();calculate('Stationary phase changed. Loaded its default sample; method conditions were retained.');
+    state.phase=Number(event.target.value);state.sample=M.defaults(state.phase).sample;selected=0;view=null;renderSample();calculate('已切换固定相，并载入其默认样品；方法条件保持不变。');
   }
 });
 app.addEventListener('click',event=>{
@@ -105,14 +105,14 @@ app.addEventListener('click',event=>{
   if(b.dataset.remove!==undefined){state.sample.splice(Number(b.dataset.remove),1);selected=0;renderSample();view=null;calculate();}
   if(b.dataset.edit!==undefined)openCustom(Number(b.dataset.edit));
 });
-$('add-gradient').addEventListener('click',()=>{const last=state.gradient.at(-1);if(!last.every(Number.isFinite)){error('Fix the existing gradient point first.');return;}state.gradient.push([Math.min(240,last[0]+1),last[1]]);renderGradient();calculate();});
+$('add-gradient').addEventListener('click',()=>{const last=state.gradient.at(-1);if(!last.every(Number.isFinite)){error('请先修正已有的梯度点。');return;}state.gradient.push([Math.min(240,last[0]+1),last[1]]);renderGradient();calculate();});
 $('add-compound').addEventListener('click',()=>{state.sample.push({id:Number($('compound-library').value),concentration:25});selected=state.sample.length-1;view=null;renderSample();calculate();});
 $('random-compound').addEventListener('click',()=>{state.sample.push(M.randomCompound(state.sample.filter(c=>c.id===-1).length+1));selected=state.sample.length-1;view=null;renderSample();calculate();});
-$('reset-method').addEventListener('click',()=>{state=M.defaults(state.phase);selected=0;view=null;syncControls();calculate('Default method and sample restored.');});
+$('reset-method').addEventListener('click',()=>{state=M.defaults(state.phase);selected=0;view=null;syncControls();calculate('已恢复默认方法与样品。');});
 $('reference').addEventListener('click',()=>{
   if(!result)return;
   reference=reference?null:result;
-  $('reference').textContent=reference?'Clear reference':'Keep reference';$('reference-label').hidden=!reference;draw();
+  $('reference').textContent=reference?'清除参考':'保留参考';$('reference-label').hidden=!reference;draw();
 });
 $('overlay').addEventListener('change',()=>draw());
 $('auto-y').addEventListener('change',()=>{lockedY=$('auto-y').checked?null:plotGeometry?[plotGeometry.min,plotGeometry.max]:null;draw();});
@@ -166,7 +166,7 @@ function draw() {
   if(max===min)max=min+0.05;
   min-=(max-min)*0.025;
   if(lockedY)[min,max]=lockedY;
-  ctx.font='14px Segoe UI, sans-serif';
+  ctx.font='14px "PingFang SC","Segoe UI","Microsoft YaHei",sans-serif';
   const tickWidth=Math.max(...Array.from({length:5},(_,i)=>ctx.measureText(num(max-(max-min)*i/4,2)).width));
   const auxTimes=hasOverlay?Array.from({length:301},(_,i)=>start+(end-start)*i/300):[];
   const auxValues=auxTimes.map(t=>M.auxiliary(result,t,overlay,selected));
@@ -192,7 +192,7 @@ function draw() {
   if(lockedY)[min,max]=lockedY;
   const x=t=>x0+(t-start)/(end-start)*pw,y=v=>y0+ph-(v-min)/(max-min)*ph;
   plotGeometry={x0,y0,pw,ph,start,end,w,min,max};
-  ctx.font='14px Segoe UI, sans-serif';ctx.textBaseline='middle';
+  ctx.font='14px "PingFang SC","Segoe UI","Microsoft YaHei",sans-serif';ctx.textBaseline='middle';
   for(let i=0;i<=4;i++){
     const py=y0+ph*i/4,v=max-(max-min)*i/4;
     ctx.strokeStyle='#e6eaf4';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x0,py);ctx.lineTo(x0+pw,py);ctx.stroke();
@@ -204,8 +204,8 @@ function draw() {
     ctx.fillStyle='#62718d';ctx.textAlign='center';ctx.fillText(num((start+(end-start)*i/ticks)/60,2),px,y0+ph+17);
   }
   ctx.fillStyle='#4e5b7d';ctx.textAlign='center';
-  ctx.save();ctx.translate(12,y0+ph/2);ctx.rotate(-Math.PI/2);ctx.fillText('Concentration (µM)',0,0);ctx.restore();
-  ctx.fillText('Time (min)',x0+pw/2,h-5);
+  ctx.save();ctx.translate(12,y0+ph/2);ctx.rotate(-Math.PI/2);ctx.fillText('浓度（µM）',0,0);ctx.restore();
+  ctx.fillText('时间（min）',x0+pw/2,h-5);
   ctx.save();ctx.beginPath();ctx.rect(x0,y0,pw,ph);ctx.clip();
   function line(ts,vs,color,width=1.5,dash=[]) {ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);ts.forEach((t,i)=>i?ctx.lineTo(x(t),y(vs[i])):ctx.moveTo(x(t),y(vs[i])));ctx.stroke();ctx.setLineDash([]);}
   if(reference)line(refTimes,refValues,'#9aa3b8',1.3,[5,4]);
@@ -227,7 +227,7 @@ function draw() {
     ctx.save();ctx.translate(w-12,y0+ph/2);ctx.rotate(Math.PI/2);ctx.textAlign='center';
     ctx.fillText($('overlay').selectedOptions[0].textContent,0,0);ctx.restore();
   }
-  ctx.save();ctx.font='600 14px Segoe UI, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.save();ctx.font='600 14px "PingFang SC","Segoe UI","Microsoft YaHei",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
   for(const c of callouts){
     if(c.value<min||c.value>max)continue;
     const peakY=y(c.value),diagonal=Math.abs(c.labelX-c.x);
@@ -239,7 +239,7 @@ function draw() {
     ctx.fillStyle=c.index===selected?'#d32f2f':'#3c4665';ctx.fillText(String(c.index+1),c.labelX,labelY);
   }
   ctx.restore();
-  canvas.setAttribute('aria-label',`Chromatogram from ${num(start/60)} to ${num(end/60)} minutes, ${result.peaks.length} compounds. Selected: ${p?.name||'none'}. Detailed values are in the sample table.`);
+  canvas.setAttribute('aria-label',`色谱图，时间范围 ${num(start/60)} 至 ${num(end/60)} 分钟，共 ${result.peaks.length} 个化合物。当前选中：${p?.name||'无'}。详细数值见样品结果表。`);
 }
 const plot=$('chromatogram'),cursorLine=document.createElement('div');
 cursorLine.className='plot-cursor';cursorLine.hidden=true;cursorLine.setAttribute('aria-hidden','true');plot.parentElement.append(cursorLine);
@@ -301,7 +301,7 @@ plot.addEventListener('pointermove',event=>{
   if(!point.inside)return;
   const g=plotGeometry,t=g.start+(point.x-g.x0)/g.pw*(g.end-g.start),peak=nearbyPeak(point,g);
   if(!peak){$('plot-tooltip').hidden=true;return;}
-  $('plot-tooltip').textContent=`${num(t/60)} min · ${num(M.detectorAt(result,t),3)} µM${peak?'\nNearest peak: '+peak.name+' ('+num(peak.retention/60)+' min)':''}`;$('plot-tooltip').hidden=false;
+  $('plot-tooltip').textContent=`${num(t/60)} min · ${num(M.detectorAt(result,t),3)} µM${peak?'\n最近峰：'+peak.name+'（'+num(peak.retention/60)+' min）':''}`;$('plot-tooltip').hidden=false;
 });
 function endPan(event){
   if(!drag||drag.id!==event.pointerId)return;suppressClick=drag.moved;drag=null;plot.classList.remove('is-panning');
@@ -320,28 +320,28 @@ new ResizeObserver(()=>draw()).observe($('chromatogram'));
 function download(data,name,type) {
   const blob=data instanceof Blob?data:new Blob([data],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
 }
-$('save-method').addEventListener('click',()=>{try{M.validate(state);download(JSON.stringify({format:'hplc-simulator-web',version:2,method:state},null,2),'hplc-method.json','application/json');status('Method download requested. Use Open method to restore this JSON file.');}catch(e){error(e.message);}});
+$('save-method').addEventListener('click',()=>{try{M.validate(state);download(JSON.stringify({format:'hplc-simulator-web',version:2,method:state},null,2),'hplc-method.json','application/json');status('已请求下载方法文件。可用“打开方法”恢复该 JSON 文件。');}catch(e){error(e.message);}});
 $('load-method').addEventListener('click',()=>$('method-file').click());
 $('method-file').addEventListener('change',async event=>{
   const file=event.target.files[0];if(!file)return;
-  try{if(file.size>1e6)throw Error('Method files must be smaller than 1 MB.');const candidate=M.decode(await file.text());M.simulate(candidate);state=candidate;view=null;selected=0;syncControls();calculate(`Opened ${file.name}.`);}catch(e){error('Could not open method: '+e.message);}finally{event.target.value='';}
+  try{if(file.size>1e6)throw Error('方法文件必须小于 1 MB。');const candidate=M.decode(await file.text());M.simulate(candidate);state=candidate;view=null;selected=0;syncControls();calculate(`已打开 ${file.name}。`);}catch(e){error('无法打开方法：'+e.message);}finally{event.target.value='';}
 });
 const csvCell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
 function safeCsvText(s){return /^[=+\-@\t\r]/.test(s)?"'"+s:s;}
 $('export-csv').addEventListener('click',()=>{
-  if(!result)return;const rows=[['HPLC Simulator browser edition','Java model v1.16'],['Method JSON',JSON.stringify(result.method)],[],['Compound','Concentration (µM)','k (exit for gradient)','Retention (min)','Sigma (s)','Minimum resolution to adjacent neighbors','Injected amount (pmol)']];
-  result.peaks.forEach(p=>rows.push([safeCsvText(p.name),p.concentration,p.retention===null?'':p.k,p.retention===null?'Not eluted':p.retention/60,p.retention===null?'':p.sigma,p.resolution,p.amount]));
-  rows.push([],['Time (min)','Total concentration (µM)',...result.peaks.map(p=>safeCsvText(p.name)+' (µM)')]);
+  if(!result)return;const rows=[['HPLC 模拟器 浏览器版','Java 模型 v1.16'],['方法 JSON',JSON.stringify(result.method)],[],['化合物','浓度（µM）','k（梯度时为洗脱值）','保留时间（min）','σ（s）','与相邻峰的最小分离度','进样量（pmol）']];
+  result.peaks.forEach(p=>rows.push([safeCsvText(p.nameEn&&p.nameEn!==p.name?`${p.name} (${p.nameEn})`:p.name),p.concentration,p.retention===null?'':p.k,p.retention===null?'未洗脱':p.retention/60,p.retention===null?'':p.sigma,p.resolution,p.amount]));
+  rows.push([],['时间（min）','总浓度（µM）',...result.peaks.map(p=>safeCsvText(p.name)+' (µM)')]);
   for(let i=0;i<result.detector.times.length;i++){const t=result.detector.times[i];rows.push([t/60,result.detector.values[i],...result.peaks.map(p=>M.peakSignal(p,t))]);}
-  download('\uFEFF'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n'),'hplc-results.csv','text/csv;charset=utf-8');status('CSV download requested: method, peak results, and full-run chromatogram.');
+  download('\uFEFF'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n'),'hplc-results.csv','text/csv;charset=utf-8');status('已请求下载 CSV：方法、峰结果与全程色谱图。');
 });
-$('export-png').addEventListener('click',()=>$('chromatogram').toBlob(blob=>{if(blob){download(blob,'hplc-chromatogram.png','image/png');status('Chromatogram image download requested.');}},'image/png'));
+$('export-png').addEventListener('click',()=>$('chromatogram').toBlob(blob=>{if(blob){download(blob,'hplc-chromatogram.png','image/png');status('已请求下载色谱图图像。');}},'image/png'));
 function openCustom(index=null) {
-  customIndex=index;const c=index===null?{name:'Custom compound',concentration:25,molarVolume:150,coefficients:[[-0.008,2,0.006,-3],[-0.01,2.5,0.008,-3.2]]}:state.sample[index];
+  customIndex=index;const c=index===null?{name:'自定义化合物',concentration:25,molarVolume:150,coefficients:[[-0.008,2,0.006,-3],[-0.01,2.5,0.008,-3.2]]}:state.sample[index];
   for(const key of ['name','concentration','molarVolume'])$('custom-form').elements[key].value=c[key];
-  const labels=['log k_w temperature slope','log k_w intercept','−S temperature slope','−S intercept'];
-  $('coefficient-fields').innerHTML=c.coefficients.map((row,i)=>`<fieldset class="coefficient-set"><legend>${i===0?'Acetonitrile':'Methanol'}</legend><div class="field-grid">${row.map((value,j)=>`<label class="field">${labels[j]}<input name="coefficient-${i}-${j}" type="number" required step="any" min="-20" max="20" value="${value}"></label>`).join('')}</div></fieldset>`).join('');
-  $('custom-form').querySelector('button[type=submit]').textContent=index===null?'Add to sample':'Save compound';$('custom-error').hidden=true;$('custom-dialog').showModal();
+  const labels=['log k_w 温度斜率','log k_w 截距','−S 温度斜率','−S 截距'];
+  $('coefficient-fields').innerHTML=c.coefficients.map((row,i)=>`<fieldset class="coefficient-set"><legend>${i===0?'乙腈':'甲醇'}</legend><div class="field-grid">${row.map((value,j)=>`<label class="field">${labels[j]}<input name="coefficient-${i}-${j}" type="number" required step="any" min="-20" max="20" value="${value}"></label>`).join('')}</div></fieldset>`).join('');
+  $('custom-form').querySelector('button[type=submit]').textContent=index===null?'加入样品':'保存化合物';$('custom-error').hidden=true;$('custom-dialog').showModal();
 }
 $('custom-compound').addEventListener('click',()=>openCustom());$('close-custom').addEventListener('click',()=>$('custom-dialog').close());
 $('custom-form').addEventListener('submit',event=>{

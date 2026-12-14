@@ -4,7 +4,7 @@ const topics=window.HPLCHelp,seen=new WeakSet();
 document.getElementById('show-help').checked=true;
 document.body.classList.remove('hide-control-help');
 const panel=document.createElement('div');panel.id='control-help';panel.className='control-help';panel.setAttribute('popover','auto');panel.setAttribute('role','dialog');panel.setAttribute('aria-labelledby','control-help-title');
-panel.innerHTML='<div class="help-heading"><strong id="control-help-title"></strong><button type="button" class="help-close" aria-label="Close help">×</button></div><p id="control-help-text"></p>';
+panel.innerHTML='<div class="help-heading"><strong id="control-help-title"></strong><button type="button" class="help-close" aria-label="关闭帮助">×</button></div><p id="control-help-text"></p>';
 document.body.append(panel);let active=null;
 function close(){if(panel.matches(':popover-open'))panel.hidePopover();}
 function position(){
@@ -15,7 +15,7 @@ function position(){
 }
 function add(target,key,placement='append'){
  if(!target||seen.has(target)||!topics[key])return;seen.add(target);
- const b=document.createElement('button');b.type='button';b.className='help-button';b.dataset.help=key;b.textContent='?';b.setAttribute('aria-label','Help: '+topics[key].title);b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-controls',panel.id);b.setAttribute('aria-expanded','false');
+ const b=document.createElement('button');b.type='button';b.className='help-button';b.dataset.help=key;b.textContent='?';b.setAttribute('aria-label','帮助：'+topics[key].title);b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-controls',panel.id);b.setAttribute('aria-expanded','false');
  if(placement==='field'){
   const control=target.control||target.querySelector('input,select');
   if(control&&!control.hasAttribute('aria-label')){const label=target.cloneNode(true);label.querySelectorAll('input,select,button').forEach(el=>el.remove());control.setAttribute('aria-label',label.textContent.trim());}

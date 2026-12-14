@@ -1,8 +1,16 @@
+HPLC Simulator zh is an adaptation of HPLC Simulator by Paul Boswell.
+
+This adaptation is distributed under the same license as the original work:
 Creative Commons Attribution-NonCommercial-ShareAlike 3.0 United States
+(CC BY-NC-SA 3.0 US).
 
-This project retains the license of the original HPLC software.
-License terms: https://creativecommons.org/licenses/by-nc-sa/3.0/us/legalcode
-Summary: https://creativecommons.org/licenses/by-nc-sa/3.0/us/
+Legal code:
+https://creativecommons.org/licenses/by-nc-sa/3.0/us/legalcode
 
-Preserve the original source attribution and license notices.
-See NOTICE for project provenance.
+License summary:
+https://creativecommons.org/licenses/by-nc-sa/3.0/us/
+
+Retain the original attribution and notices in NOTICE. Changes in this
+adaptation include a Chinese-language interface and documentation, and local
+launch and deployment scripts. See LICENSE.zh-CN.md for an informational
+Chinese summary. The English legal code controls if the summary differs.

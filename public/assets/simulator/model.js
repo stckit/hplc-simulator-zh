@@ -15,19 +15,22 @@ function defaults(phase=0) {
     sample:(phase===0?[[2,30],[3,40],[4,50],[5,60],[12,30],[14,50],[17,100],[18,20],[19,50]]:[[2,5],[3,25],[4,40],[6,15],[11,10]]).map(([id,concentration])=>({id,concentration}))};
 }
 function compound(s,c) {return c.id===-1?c:phases[s.phase].compounds[c.id];}
+// 显示用名称：有中文名时优先用中文，英文名保留用于对照。
+function displayName(c) {return c&&(c.nameZh||c.name)||'';}
+function fullName(c) {const zh=displayName(c),en=c&&c.name||'';return zh&&en&&zh!==en?`${zh}（${en}）`:zh;}
 function validate(s) {
-  if(!s || ![0,1].includes(s.phase) || !['isocratic','gradient'].includes(s.mode) || ![0,1].includes(s.solvent)) throw Error('Choose a supported column phase, method, and solvent.');
-  for(const [key,[min,max]] of Object.entries(limits)) if(!Number.isFinite(s[key]) || s[key]<min || s[key]>max) throw Error(`${key} must be between ${min} and ${max}.`);
-  if(typeof s.autoTime!=='boolean') throw Error('Invalid automatic run-duration setting.');
-  if(!Array.isArray(s.sample) || s.sample.length<1 || s.sample.length>100) throw Error('Use between 1 and 100 sample compounds.');
+  if(!s || ![0,1].includes(s.phase) || !['isocratic','gradient'].includes(s.mode) || ![0,1].includes(s.solvent)) throw Error('请选择支持的固定相、方法与溶剂。');
+  for(const [key,[min,max]] of Object.entries(limits)) if(!Number.isFinite(s[key]) || s[key]<min || s[key]>max) throw Error(`${key} 必须在 ${min} 到 ${max} 之间。`);
+  if(typeof s.autoTime!=='boolean') throw Error('自动运行时长设置无效。');
+  if(!Array.isArray(s.sample) || s.sample.length<1 || s.sample.length>100) throw Error('样品中的化合物数量需在 1 到 100 之间。');
   const ids=new Set();
   for(const c of s.sample) {
-    if(!c || !Number.isInteger(c.id) || c.id< -1 || (c.id!==-1 && (!phases[s.phase].compounds[c.id] || ids.has(c.id))) || !Number.isFinite(c.concentration) || c.concentration<0 || c.concentration>10000) throw Error('Invalid sample: concentrations must be 0–10000 µM, with no duplicate library compounds.');
-    if(c.id===-1 && (typeof c.name!=='string' || !c.name.trim() || c.name.length>80 || !Number.isFinite(c.molarVolume) || c.molarVolume<10 || c.molarVolume>2000 || !Array.isArray(c.coefficients) || c.coefficients.length!==2 || !c.coefficients.every(p=>Array.isArray(p)&&p.length===4&&p.every(v=>Number.isFinite(v)&&Math.abs(v)<=20)))) throw Error('Custom compounds need a name, molar volume (10–2000 cm³/mol), and four finite coefficients (−20 to 20) for each solvent.');
+    if(!c || !Number.isInteger(c.id) || c.id< -1 || (c.id!==-1 && (!phases[s.phase].compounds[c.id] || ids.has(c.id))) || !Number.isFinite(c.concentration) || c.concentration<0 || c.concentration>10000) throw Error('样品无效：浓度需在 0–10000 µM 之间，且不能重复加入库中同一化合物。');
+    if(c.id===-1 && (typeof c.name!=='string' || !c.name.trim() || c.name.length>80 || !Number.isFinite(c.molarVolume) || c.molarVolume<10 || c.molarVolume>2000 || !Array.isArray(c.coefficients) || c.coefficients.length!==2 || !c.coefficients.every(p=>Array.isArray(p)&&p.length===4&&p.every(v=>Number.isFinite(v)&&Math.abs(v)<=20)))) throw Error('自定义化合物需要名称、摩尔体积（10–2000 cm³/mol），以及每种溶剂四个有限系数（−20 到 20）。');
     if(c.id!==-1) ids.add(c.id);
   }
-  if(!Array.isArray(s.gradient) || s.gradient.length<2 || s.gradient.length>30) throw Error('Use 2–30 gradient points.');
-  s.gradient.forEach((p,i)=>{if(!Array.isArray(p)||p.length!==2||!p.every(Number.isFinite)||p[0]<0||p[0]>240||p[1]<0||p[1]>100||(i===0&&p[0]!==0)||(i>0&&p[0]<=s.gradient[i-1][0])) throw Error('Gradient times must start at zero and increase. Solvent B must stay between 0 and 100%.');});
+  if(!Array.isArray(s.gradient) || s.gradient.length<2 || s.gradient.length>30) throw Error('梯度点数量需在 2–30 之间。');
+  s.gradient.forEach((p,i)=>{if(!Array.isArray(p)||p.length!==2||!p.every(Number.isFinite)||p[0]<0||p[0]>240||p[1]<0||p[1]>100||(i===0&&p[0]!==0)||(i>0&&p[0]<=s.gradient[i-1][0])) throw Error('梯度时间必须从零开始递增，溶剂 B 需保持在 0% 到 100% 之间。');});
   return s;
 }
 function interpolate(points,t) {
@@ -44,7 +47,7 @@ function viscosity(phi,T,solvent) {
 function retentionFactor(c,s,phi) {
   const [m,w,n,v]=compound(s,c).coefficients[s.solvent];
   const exponent=m*s.temperature+w+(n*s.temperature+v)*phi;
-  if(!Number.isFinite(exponent)||Math.abs(exponent)>12) throw Error('These custom coefficients produce an extreme retention factor. Adjust the coefficients or conditions (log k must be between −12 and 12).');
+  if(!Number.isFinite(exponent)||Math.abs(exponent)>12) throw Error('这些自定义系数会产生极端保留因子，请调整系数或条件（log k 需在 −12 到 12 之间）。');
   return 10**exponent;
 }
 function gradientProfile(s,end=s.duration*60) {
@@ -110,7 +113,7 @@ function simulate(method,random=Math.random) {
     if(profile && retention>horizon)retention=null;
     const sigma=Math.sqrt((profile?t0*(1+kr.k):retention)**2/plates+s.detector**2+tubeVariance+(profile?0:((s.injection/1000)/(s.flow/60))**2/12));
     const height=(s.injection/1e6*c.concentration)/(Math.sqrt(2*Math.PI)*sigma*(s.flow/(60*1000)));
-    return {...c,index,name:compound(s,c).name,k:kr.k,retention,sigma,height,amount:s.injection*c.concentration,trajectory:kr.trajectory,resolution:null};
+    return {...c,index,name:displayName(compound(s,c)),nameEn:compound(s,c).name,k:kr.k,retention,sigma,height,amount:s.injection*c.concentration,trajectory:kr.trajectory,resolution:null};
   });
   if(!profile||!s.autoTime||peaks.every(p=>p.retention!==null)||horizon>=capTime)break;
   horizon=Math.min(capTime,horizon*2);
@@ -169,7 +172,7 @@ function auxiliary(result,t,type,index=0) {
 function randomCompound(index=1,random=Math.random) {
   const gaussian=()=>Math.sqrt(-2*Math.log(Math.max(random(),1e-12)))*Math.cos(2*Math.PI*random());
   const volume=random()*100+90,w0=random()*6.268938682-2,w1=1.036104824*w0+0.498925029+gaussian()*0.219210168;
-  const compound={id:-1,name:`Unknown ${index}`,molarVolume:volume,concentration:10**(random()*2),coefficients:[
+  const compound={id:-1,name:`未知物 ${index}`,molarVolume:volume,concentration:10**(random()*2),coefficients:[
     [-0.002977165*w0-0.002210656+gaussian()*0.001038813,w0,0.003334429*w0+0.000190878+gaussian()*0.001400388,-0.896773193*w0-1.088853824+gaussian()*0.130567307],
     [-0.003077331*w1-0.004028345+gaussian()*0.000898516,w1,0.002509075*w1+0.004044421+gaussian()*0.001002375,-0.735675344*w1-1.407983911+gaussian()*0.147499601]]};
   const round=value=>Number(value.toPrecision(3));
@@ -180,7 +183,7 @@ function randomCompound(index=1,random=Math.random) {
 }
 function decode(text) {
   const doc=JSON.parse(text);
-  if(doc.format!=='hplc-simulator-web' || ![1,2].includes(doc.version))throw Error('Choose an HPLC Simulator web method (.json). Legacy Java files are not supported.');
+  if(doc.format!=='hplc-simulator-web' || ![1,2].includes(doc.version))throw Error('请选择 HPLC 模拟器网页版方法文件（.json）。不支持旧版 Java 文件。');
   const method=structuredClone(doc.method);
   if(method&&method.samplingRate===undefined&&Number.isInteger(method.points)&&method.points>=500&&method.points<=20000&&Number.isFinite(method.duration)&&method.duration>0){
     method.samplingRate=Math.max(0.1,Math.min(1000,(method.points-1)/(method.duration*60)));
@@ -188,6 +191,6 @@ function decode(text) {
   }
   return validate(method);
 }
-const api={MAX_DATA_POINTS,phases,limits,defaults,compound,validate,simulate,signal,detectorAt,peakSignal,retentionFactor,interpolate,gradientProfile,auxiliary,randomCompound,decode};
+const api={MAX_DATA_POINTS,phases,limits,defaults,compound,displayName,fullName,validate,simulate,signal,detectorAt,peakSignal,retentionFactor,interpolate,gradientProfile,auxiliary,randomCompound,decode};
 if(typeof module!=='undefined')module.exports=api;else root.HPLC=api;
 })(globalThis);

@@ -7,6 +7,7 @@ const phases = [
       {
         "id": 0,
         "name": "2-acetylfuran",
+        "nameZh": "2-乙酰基呋喃",
         "coefficients": [
           [
             -0.008903809,
@@ -26,6 +27,7 @@ const phases = [
       {
         "id": 1,
         "name": "acetanilide",
+        "nameZh": "乙酰苯胺",
         "coefficients": [
           [
             -0.009876557,
@@ -45,6 +47,7 @@ const phases = [
       {
         "id": 2,
         "name": "acetophenone",
+        "nameZh": "苯乙酮",
         "coefficients": [
           [
             -0.006444052,
@@ -64,6 +67,7 @@ const phases = [
       {
         "id": 3,
         "name": "benzophenone",
+        "nameZh": "二苯甲酮",
         "coefficients": [
           [
             -0.007150259,
@@ -83,6 +87,7 @@ const phases = [
       {
         "id": 4,
         "name": "butylparaben",
+        "nameZh": "对羟基苯甲酸丁酯",
         "coefficients": [
           [
             -0.007584735,
@@ -102,6 +107,7 @@ const phases = [
       {
         "id": 5,
         "name": "propiopheneone",
+        "nameZh": "苯丙酮",
         "coefficients": [
           [
             -0.006169389,
@@ -121,6 +127,7 @@ const phases = [
       {
         "id": 6,
         "name": "valerophenone",
+        "nameZh": "苯戊酮",
         "coefficients": [
           [
             -0.006151592,
@@ -140,6 +147,7 @@ const phases = [
       {
         "id": 7,
         "name": "acenaphthene",
+        "nameZh": "苊",
         "coefficients": [
           [
             -0.007084096,
@@ -159,6 +167,7 @@ const phases = [
       {
         "id": 8,
         "name": "heptanophenone",
+        "nameZh": "苯庚酮",
         "coefficients": [
           [
             -0.004759825,
@@ -178,6 +187,7 @@ const phases = [
       {
         "id": 9,
         "name": "naphthalene",
+        "nameZh": "萘",
         "coefficients": [
           [
             -0.00857037,
@@ -197,6 +207,7 @@ const phases = [
       {
         "id": 10,
         "name": "octanophenone",
+        "nameZh": "苯辛酮",
         "coefficients": [
           [
             -0.003662294,
@@ -216,6 +227,7 @@ const phases = [
       {
         "id": 11,
         "name": "caffeine",
+        "nameZh": "咖啡因",
         "coefficients": [
           [
             -0.014990041,
@@ -235,6 +247,7 @@ const phases = [
       {
         "id": 12,
         "name": "ethylparaben",
+        "nameZh": "对羟基苯甲酸乙酯",
         "coefficients": [
           [
             -0.008684203,
@@ -254,6 +267,7 @@ const phases = [
       {
         "id": 13,
         "name": "methylparaben",
+        "nameZh": "对羟基苯甲酸甲酯",
         "coefficients": [
           [
             -0.009914872,
@@ -273,6 +287,7 @@ const phases = [
       {
         "id": 14,
         "name": "propylparaben",
+        "nameZh": "对羟基苯甲酸丙酯",
         "coefficients": [
           [
             -0.007937729,
@@ -292,6 +307,7 @@ const phases = [
       {
         "id": 15,
         "name": "ibuprofen",
+        "nameZh": "布洛芬",
         "coefficients": [
           [
             -0.006697655,
@@ -311,6 +327,7 @@ const phases = [
       {
         "id": 16,
         "name": "fenoprofen",
+        "nameZh": "非诺洛芬",
         "coefficients": [
           [
             -0.009035743,
@@ -330,6 +347,7 @@ const phases = [
       {
         "id": 17,
         "name": "ketoprofen",
+        "nameZh": "酮洛芬",
         "coefficients": [
           [
             -0.008054534,
@@ -349,6 +367,7 @@ const phases = [
       {
         "id": 18,
         "name": "3-nitrophenol",
+        "nameZh": "3-硝基苯酚",
         "coefficients": [
           [
             -0.011253199,
@@ -368,6 +387,7 @@ const phases = [
       {
         "id": 19,
         "name": "4-nitrophenol",
+        "nameZh": "4-硝基苯酚",
         "coefficients": [
           [
             -0.01253461,
@@ -387,6 +407,7 @@ const phases = [
       {
         "id": 20,
         "name": "anthracene",
+        "nameZh": "蒽",
         "coefficients": [
           [
             -0.005980321,
@@ -411,6 +432,7 @@ const phases = [
       {
         "id": 0,
         "name": "n-benzyl formamide",
+        "nameZh": "N-苄基甲酰胺",
         "coefficients": [
           [
             -0.003731062,
@@ -430,6 +452,7 @@ const phases = [
       {
         "id": 1,
         "name": "benzylalcohol",
+        "nameZh": "苯甲醇",
         "coefficients": [
           [
             -0.00364158,
@@ -449,6 +472,7 @@ const phases = [
       {
         "id": 2,
         "name": "phenol",
+        "nameZh": "苯酚",
         "coefficients": [
           [
             -0.007051397,
@@ -468,6 +492,7 @@ const phases = [
       {
         "id": 3,
         "name": "3-phenyl propanol",
+        "nameZh": "3-苯基丙醇",
         "coefficients": [
           [
             -0.005175387,
@@ -487,6 +512,7 @@ const phases = [
       {
         "id": 4,
         "name": "acetophenone",
+        "nameZh": "苯乙酮",
         "coefficients": [
           [
             -0.006113393,
@@ -506,6 +532,7 @@ const phases = [
       {
         "id": 5,
         "name": "benzonitrile",
+        "nameZh": "苯甲腈",
         "coefficients": [
           [
             -0.008118482,
@@ -525,6 +552,7 @@ const phases = [
       {
         "id": 6,
         "name": "p-chlorophenol",
+        "nameZh": "对氯苯酚",
         "coefficients": [
           [
             -0.009910541,
@@ -544,6 +572,7 @@ const phases = [
       {
         "id": 7,
         "name": "nitrobenzene",
+        "nameZh": "硝基苯",
         "coefficients": [
           [
             -0.009433757,
@@ -563,6 +592,7 @@ const phases = [
       {
         "id": 8,
         "name": "methyl benzoate",
+        "nameZh": "苯甲酸甲酯",
         "coefficients": [
           [
             -0.0077323,
@@ -582,6 +612,7 @@ const phases = [
       {
         "id": 9,
         "name": "anisole",
+        "nameZh": "苯甲醚",
         "coefficients": [
           [
             -0.008804318,
@@ -601,6 +632,7 @@ const phases = [
       {
         "id": 10,
         "name": "benzene",
+        "nameZh": "苯",
         "coefficients": [
           [
             -0.008529343,
@@ -620,6 +652,7 @@ const phases = [
       {
         "id": 11,
         "name": "p-nitrotoluene",
+        "nameZh": "对硝基甲苯",
         "coefficients": [
           [
             -0.010705359,
@@ -639,6 +672,7 @@ const phases = [
       {
         "id": 12,
         "name": "p-nitrobenzyl chloride",
+        "nameZh": "对硝基苄氯",
         "coefficients": [
           [
             -0.012956701,
@@ -658,6 +692,7 @@ const phases = [
       {
         "id": 13,
         "name": "toluene",
+        "nameZh": "甲苯",
         "coefficients": [
           [
             -0.010041886,
@@ -677,6 +712,7 @@ const phases = [
       {
         "id": 14,
         "name": "benzophenone",
+        "nameZh": "二苯甲酮",
         "coefficients": [
           [
             -0.011069419,
@@ -696,6 +732,7 @@ const phases = [
       {
         "id": 15,
         "name": "bromobenzene",
+        "nameZh": "溴苯",
         "coefficients": [
           [
             -0.011273051,
@@ -715,6 +752,7 @@ const phases = [
       {
         "id": 16,
         "name": "naphthalene",
+        "nameZh": "萘",
         "coefficients": [
           [
             -0.012795634,
@@ -734,6 +772,7 @@ const phases = [
       {
         "id": 17,
         "name": "ethylbenzene",
+        "nameZh": "乙苯",
         "coefficients": [
           [
             -0.011878845,
@@ -753,6 +792,7 @@ const phases = [
       {
         "id": 18,
         "name": "p-xylene",
+        "nameZh": "对二甲苯",
         "coefficients": [
           [
             -0.011333502,
@@ -772,6 +812,7 @@ const phases = [
       {
         "id": 19,
         "name": "p-dichlorobenzene",
+        "nameZh": "对二氯苯",
         "coefficients": [
           [
             -0.01247399,
@@ -791,6 +832,7 @@ const phases = [
       {
         "id": 20,
         "name": "propylbenzene",
+        "nameZh": "正丙基苯",
         "coefficients": [
           [
             -0.012995521,
@@ -810,6 +852,7 @@ const phases = [
       {
         "id": 21,
         "name": "n-butylbenzene",
+        "nameZh": "正丁基苯",
         "coefficients": [
           [
             -0.013247488,
